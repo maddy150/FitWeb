@@ -1,0 +1,43 @@
+{
+  "updated_at": "2026-12-19T13:11:24.525194+00:00",
+  "datasets": {
+    "pmdata": {
+      "status": "downloaded",
+      "path": "/app/applet/ml/data/raw/pmdata",
+      "participants": [
+        "p01",
+        "p02",
+        "p03",
+        "p04",
+        "p05",
+        "p06",
+        "p07",
+        "p08",
+        "p09",
+        "p10",
+        "p11",
+        "p12",
+        "p13",
+        "p14",
+        "p15",
+        "p16"
+      ],
+      "files_downloaded": 237,
+      "files_skipped_existing": 0,
+      "downloaded_mb": 260.56,
+      "included_raw_heart_rate_json": false,
+      "license": "CC BY-NC 4.0 (verified from official OSF license.txt: https://creativecommons.org/licenses/by-nc/4.0/legalcode)",
+      "source_url": "https://osf.io/vx4bk/"
+    },
+    "lifesnaps": {
+      "status": "downloaded",
+      "path": "/app/applet/ml/data/raw/lifesnaps/rais_anonymized/csv_rais_anonymized/daily_fitbit_sema_df_unprocessed.csv",
+      "csv_bytes": 2066609,
+      "archive_md5_verified": true,
+      "expected_md5": "726afe263ab4b900a721eac19b2ca13a",
+      "zip_cleaned_up": true,
+      "license": "CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)",
+      "source_url": "https://zenodo.org/api/records/7229547/files/rais_anonymized.zip/content"
+    }
+  }
+}

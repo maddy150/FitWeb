@@ -1,0 +1,2205 @@
+{
+  "schemaVersion": "1.0.0",
+  "trainedAt": "2026-12-19T13:09:46.724467+00:00",
+  "primaryDataset": "lifesnaps",
+  "secondaryDataset": "pmdata",
+  "randomState": 42,
+  "variants": {
+    "core_activity_sleep": {
+      "trained": true,
+      "name": "core_activity_sleep",
+      "primaryDataset": "lifesnaps",
+      "description": "Core daily movement and sleep duration/efficiency (no HRV or stages required).",
+      "features": [
+        "steps",
+        "active_minutes",
+        "sleep_actual_min",
+        "sleep_efficiency_pct"
+      ],
+      "units": {
+        "steps": "steps/day",
+        "active_minutes": "min/day",
+        "sleep_actual_min": "min",
+        "sleep_efficiency_pct": "pct"
+      },
+      "trainRows": 2297,
+      "trainParticipants": 51,
+      "holdoutTestRows": 1243,
+      "holdoutTestParticipants": 18,
+      "scaler": {
+        "method": "RobustScaler(median, IQR) with std fallback and [p01, p99] clip",
+        "featureNames": [
+          "steps",
+          "active_minutes",
+          "sleep_actual_min",
+          "sleep_efficiency_pct"
+        ],
+        "medians": [
+          7829.0,
+          30.0,
+          403.0,
+          95.0
+        ],
+        "iqrs": [
+          6540.0,
+          59.0,
+          104.0,
+          4.0
+        ],
+        "means": [
+          8681.134523,
+          44.427514,
+          395.358729,
+          93.719199
+        ],
+        "stds": [
+          5341.660382,
+          50.099293,
+          100.698376,
+          7.295966
+        ],
+        "clipLow": [
+          188.4,
+          0.0,
+          73.92,
+          52.96
+        ],
+        "clipHigh": [
+          25864.76,
+          221.08,
+          655.2,
+          100.0
+        ]
+      },
+      "kmeans": {
+        "k": 2,
+        "scaler": {
+          "method": "WinsorizedZScore([p02, p98] -> mean/std -> clip[-3, 3])",
+          "featureNames": [
+            "steps",
+            "active_minutes",
+            "sleep_actual_min",
+            "sleep_efficiency_pct"
+          ],
+          "means": [
+            8592.131458,
+            43.453931,
+            394.085189,
+            93.892904
+          ],
+          "stds": [
+            5019.199826,
+            46.19491,
+            92.499707,
+            6.109268
+          ],
+          "clipLow": [
+            430.0,
+            0.0,
+            111.92,
+            59.92
+          ],
+          "clipHigh": [
+            22143.76,
+            186.08,
+            582.16,
+            99.08
+          ],
+          "zClip": 3.0
+        },
+        "kSearch": [
+          {
+            "k": 2,
+            "silhouette": 0.3548,
+            "inertia": 5193.35,
+            "minClusterShare": 0.3017,
+            "cvStabilityAri": 0.9547,
+            "eligible": true
+          },
+          {
+            "k": 3,
+            "silhouette": 0.2868,
+            "inertia": 4138.88,
+            "minClusterShare": 0.2194,
+            "cvStabilityAri": 0.9247,
+            "eligible": true
+          },
+          {
+            "k": 4,
+            "silhouette": 0.2733,
+            "inertia": 3496.52,
+            "minClusterShare": 0.1141,
+            "cvStabilityAri": 0.9385,
+            "eligible": true
+          },
+          {
+            "k": 5,
+            "silhouette": 0.2871,
+            "inertia": 3067.21,
+            "minClusterShare": 0.0296,
+            "cvStabilityAri": 0.8943,
+            "eligible": false
+          }
+        ],
+        "centroidsScaled": [
+          [
+            1.146349,
+            1.199439,
+            0.03299,
+            -0.016928
+          ],
+          [
+            -0.49835,
+            -0.524023,
+            -0.012789,
+            0.094789
+          ]
+        ],
+        "clusterRadiusP95Scaled": [
+          3.111507,
+          2.861487
+        ],
+        "clusterProfiles": [
+          {
+            "clusterId": 0,
+            "label": "High Active Minutes / High Steps",
+            "topDrivers": [
+              {
+                "feature": "active_minutes",
+                "scaledCentroid": 1.1994,
+                "direction": "above_median"
+              },
+              {
+                "feature": "steps",
+                "scaledCentroid": 1.1463,
+                "direction": "above_median"
+              },
+              {
+                "feature": "sleep_actual_min",
+                "scaledCentroid": 0.033,
+                "direction": "above_median"
+              },
+              {
+                "feature": "sleep_efficiency_pct",
+                "scaledCentroid": -0.0169,
+                "direction": "below_median"
+              }
+            ],
+            "trainCount": 696,
+            "trainShare": 0.303,
+            "radiusP95Scaled": 3.1115,
+            "centroidScaled": [
+              1.146349,
+              1.199439,
+              0.03299,
+              -0.016928
+            ],
+            "centroidOriginalMedian": [
+              13821.5,
+              89.0,
+              406.0,
+              95.0
+            ],
+            "featureStats": {
+              "steps": {
+                "unit": "steps/day",
+                "median": 13821.5,
+                "mean": 14655.82,
+                "std": 4738.669,
+                "q25": 11484.75,
+                "q75": 16904.5
+              },
+              "active_minutes": {
+                "unit": "min/day",
+                "median": 89.0,
+                "mean": 102.351,
+                "std": 50.478,
+                "q25": 69.0,
+                "q75": 125.0
+              },
+              "sleep_actual_min": {
+                "unit": "min",
+                "median": 406.0,
+                "mean": 398.588,
+                "std": 92.761,
+                "q25": 353.75,
+                "q75": 450.0
+              },
+              "sleep_efficiency_pct": {
+                "unit": "pct",
+                "median": 95.0,
+                "mean": 92.777,
+                "std": 9.298,
+                "q25": 93.0,
+                "q75": 97.0
+              }
+            }
+          },
+          {
+            "clusterId": 1,
+            "label": "Low Active Minutes / Low Steps",
+            "topDrivers": [
+              {
+                "feature": "active_minutes",
+                "scaledCentroid": -0.524,
+                "direction": "below_median"
+              },
+              {
+                "feature": "steps",
+                "scaledCentroid": -0.4984,
+                "direction": "below_median"
+              },
+              {
+                "feature": "sleep_efficiency_pct",
+                "scaledCentroid": 0.0948,
+                "direction": "above_median"
+              },
+              {
+                "feature": "sleep_actual_min",
+                "scaledCentroid": -0.0128,
+                "direction": "below_median"
+              }
+            ],
+            "trainCount": 1601,
+            "trainShare": 0.697,
+            "radiusP95Scaled": 2.8615,
+            "centroidScaled": [
+              -0.49835,
+              -0.524023,
+              -0.012789,
+              0.094789
+            ],
+            "centroidOriginalMedian": [
+              6112.0,
+              14.0,
+              402.0,
+              95.0
+            ],
+            "featureStats": {
+              "steps": {
+                "unit": "steps/day",
+                "median": 6112.0,
+                "mean": 6083.77,
+                "std": 2985.133,
+                "q25": 4054.0,
+                "q75": 8170.0
+              },
+              "active_minutes": {
+                "unit": "min/day",
+                "median": 14.0,
+                "mean": 19.247,
+                "std": 20.019,
+                "q25": 0.0,
+                "q75": 32.0
+              },
+              "sleep_actual_min": {
+                "unit": "min",
+                "median": 402.0,
+                "mean": 393.955,
+                "std": 103.929,
+                "q25": 346.0,
+                "q75": 454.0
+              },
+              "sleep_efficiency_pct": {
+                "unit": "pct",
+                "median": 95.0,
+                "mean": 94.129,
+                "std": 6.184,
+                "q25": 93.0,
+                "q75": 97.0
+              }
+            }
+          }
+        ]
+      },
+      "isolationForest": {
+        "nEstimators": 200,
+        "calibration": {
+          "contamination": 0.05,
+          "trainRawScoreQuantiles": {
+            "p01": 0.380963,
+            "p05": 0.385742,
+            "p10": 0.390291,
+            "p25": 0.402218,
+            "p50": 0.424519,
+            "p75": 0.468962,
+            "p90": 0.545305,
+            "p95": 0.598372,
+            "p99": 0.662783
+          },
+          "trainDecisionQuantiles": {
+            "p01": -0.064411,
+            "p05": -0.0,
+            "p10": 0.053068,
+            "p25": 0.12941,
+            "p50": 0.173853,
+            "p75": 0.196155,
+            "p90": 0.208081,
+            "p95": 0.21263,
+            "p99": 0.217409
+          },
+          "trainAnomalyRateDefaultThreshold": 0.0501
+        },
+        "serializedForestPath": "/app/applet/ml/artifacts/models/core_activity_sleep/isolation_forest.json"
+      },
+      "isolationForestWithinPerson": {
+        "trained": true,
+        "trainRows": 2269,
+        "trainParticipants": 42,
+        "minDaysPerPerson": 10,
+        "inputDefinition": "Within-person robust z-score: (x - median_p) / max(1.4826 * MAD_p, 1e-3), clipped [-8, 8].",
+        "trainRawScoreQuantiles": {
+          "p01": 0.356795,
+          "p05": 0.360972,
+          "p10": 0.364905,
+          "p25": 0.376901,
+          "p50": 0.403034,
+          "p75": 0.453008,
+          "p90": 0.5283,
+          "p95": 0.572367,
+          "p99": 0.643371
+        },
+        "trainDecisionQuantiles": {
+          "p01": -0.071004,
+          "p05": -0.0,
+          "p10": 0.044067,
+          "p25": 0.119358,
+          "p50": 0.169333,
+          "p75": 0.195466,
+          "p90": 0.207461,
+          "p95": 0.211395,
+          "p99": 0.215572
+        },
+        "trainAnomalyRateDefaultThreshold": 0.0502,
+        "serializedForestPath": "/app/applet/ml/artifacts/models/core_activity_sleep/isolation_forest_within_person.json"
+      },
+      "limitations": [
+        "Trained on European adult cohort wearing Fitbit Sense (LifeSnaps, n<=71). May exhibit baseline shift on different populations or wearable vendors.",
+        "Unsupervised clustering and anomaly detection describe statistical patterns\u2014never clinical diagnoses.",
+        "Complete-case rows only for each feature variant; missing fields must route to a compatible lower-dimensional variant instead of fabricating inputs."
+      ]
+    },
+    "activity_sleep_stages": {
+      "trained": true,
+      "name": "activity_sleep_stages",
+      "primaryDataset": "pmdata",
+      "description": "Daily movement paired with sleep duration, efficiency, and exact Fitbit sleep stage minutes (deep, REM, light, awake).",
+      "features": [
+        "steps",
+        "active_minutes",
+        "sleep_actual_min",
+        "sleep_efficiency_pct",
+        "sleep_deep_min",
+        "sleep_rem_min",
+        "sleep_light_min",
+        "sleep_awake_min"
+      ],
+      "units": {
+        "steps": "steps/day",
+        "active_minutes": "min/day",
+        "sleep_actual_min": "min",
+        "sleep_efficiency_pct": "pct",
+        "sleep_deep_min": "min",
+        "sleep_rem_min": "min",
+        "sleep_light_min": "min",
+        "sleep_awake_min": "min"
+      },
+      "trainRows": 1260,
+      "trainParticipants": 12,
+      "holdoutTestRows": 579,
+      "holdoutTestParticipants": 4,
+      "scaler": {
+        "method": "RobustScaler(median, IQR) with std fallback and [p01, p99] clip",
+        "featureNames": [
+          "steps",
+          "active_minutes",
+          "sleep_actual_min",
+          "sleep_efficiency_pct",
+          "sleep_deep_min",
+          "sleep_rem_min",
+          "sleep_light_min",
+          "sleep_awake_min"
+        ],
+        "medians": [
+          10310.5,
+          48.0,
+          430.5,
+          94.0,
+          81.0,
+          82.0,
+          257.0,
+          62.0
+        ],
+        "iqrs": [
+          9434.0,
+          81.0,
+          101.0,
+          5.0,
+          36.0,
+          43.0,
+          79.0,
+          28.0
+        ],
+        "means": [
+          10552.668254,
+          59.327778,
+          440.67381,
+          93.051802,
+          83.086508,
+          84.03254,
+          267.56746,
+          66.560317
+        ],
+        "stds": [
+          6600.815104,
+          56.722155,
+          110.677965,
+          3.764957,
+          31.077752,
+          36.083871,
+          77.807543,
+          26.152641
+        ],
+        "clipLow": [
+          223.47,
+          0.0,
+          212.0,
+          82.524509,
+          25.0,
+          15.59,
+          122.0,
+          24.59
+        ],
+        "clipHigh": [
+          28394.26,
+          248.82,
+          894.82,
+          99.0,
+          184.23,
+          197.97,
+          583.64,
+          153.64
+        ]
+      },
+      "kmeans": {
+        "k": 2,
+        "scaler": {
+          "method": "WinsorizedZScore([p02, p98] -> mean/std -> clip[-3, 3])",
+          "featureNames": [
+            "steps",
+            "active_minutes",
+            "sleep_actual_min",
+            "sleep_efficiency_pct",
+            "sleep_deep_min",
+            "sleep_rem_min",
+            "sleep_light_min",
+            "sleep_awake_min"
+          ],
+          "means": [
+            10469.819556,
+            57.892857,
+            439.061905,
+            93.093189,
+            82.407651,
+            83.341016,
+            266.153683,
+            66.200254
+          ],
+          "stds": [
+            6360.514842,
+            51.498948,
+            99.97538,
+            3.601489,
+            27.981537,
+            32.817545,
+            69.764272,
+            24.318864
+          ],
+          "clipLow": [
+            389.72,
+            0.0,
+            236.36,
+            84.002558,
+            29.0,
+            21.18,
+            138.36,
+            28.18
+          ],
+          "clipHigh": [
+            24326.92,
+            195.0,
+            809.64,
+            99.0,
+            155.64,
+            170.0,
+            493.28,
+            140.64
+          ],
+          "zClip": 3.0
+        },
+        "kSearch": [
+          {
+            "k": 2,
+            "silhouette": 0.2364,
+            "inertia": 7761.32,
+            "minClusterShare": 0.2738,
+            "cvStabilityAri": 0.8798,
+            "eligible": true
+          },
+          {
+            "k": 3,
+            "silhouette": 0.2016,
+            "inertia": 6377.75,
+            "minClusterShare": 0.1389,
+            "cvStabilityAri": 0.8248,
+            "eligible": true
+          },
+          {
+            "k": 4,
+            "silhouette": 0.1833,
+            "inertia": 5631.43,
+            "minClusterShare": 0.0683,
+            "cvStabilityAri": 0.7221,
+            "eligible": false
+          },
+          {
+            "k": 5,
+            "silhouette": 0.1727,
+            "inertia": 5138.91,
+            "minClusterShare": 0.0611,
+            "cvStabilityAri": 0.6882,
+            "eligible": false
+          }
+        ],
+        "centroidsScaled": [
+          [
+            -0.303984,
+            -0.235099,
+            1.009415,
+            -0.654346,
+            0.799078,
+            0.657509,
+            0.805359,
+            1.053535
+          ],
+          [
+            0.114617,
+            0.088644,
+            -0.4036,
+            0.246721,
+            -0.301292,
+            -0.247913,
+            -0.31142,
+            -0.398968
+          ]
+        ],
+        "clusterRadiusP95Scaled": [
+          4.427872,
+          3.460998
+        ],
+        "clusterProfiles": [
+          {
+            "clusterId": 0,
+            "label": "High Awake Time / High Sleep Duration",
+            "topDrivers": [
+              {
+                "feature": "sleep_awake_min",
+                "scaledCentroid": 1.0535,
+                "direction": "above_median"
+              },
+              {
+                "feature": "sleep_actual_min",
+                "scaledCentroid": 1.0094,
+                "direction": "above_median"
+              },
+              {
+                "feature": "sleep_light_min",
+                "scaledCentroid": 0.8054,
+                "direction": "above_median"
+              },
+              {
+                "feature": "sleep_deep_min",
+                "scaledCentroid": 0.7991,
+                "direction": "above_median"
+              }
+            ],
+            "trainCount": 345,
+            "trainShare": 0.2738,
+            "radiusP95Scaled": 4.4279,
+            "centroidScaled": [
+              -0.303984,
+              -0.235099,
+              1.009415,
+              -0.654346,
+              0.799078,
+              0.657509,
+              0.805359,
+              1.053535
+            ],
+            "centroidOriginalMedian": [
+              8016.0,
+              32.0,
+              516.0,
+              91.0,
+              104.0,
+              101.0,
+              303.0,
+              87.0
+            ],
+            "featureStats": {
+              "steps": {
+                "unit": "steps/day",
+                "median": 8016.0,
+                "mean": 8548.258,
+                "std": 6181.175,
+                "q25": 2410.0,
+                "q75": 12973.0
+              },
+              "active_minutes": {
+                "unit": "min/day",
+                "median": 32.0,
+                "mean": 45.954,
+                "std": 47.141,
+                "q25": 0.0,
+                "q75": 74.0
+              },
+              "sleep_actual_min": {
+                "unit": "min",
+                "median": 516.0,
+                "mean": 554.154,
+                "std": 126.982,
+                "q25": 481.0,
+                "q75": 565.0
+              },
+              "sleep_efficiency_pct": {
+                "unit": "pct",
+                "median": 91.0,
+                "mean": 90.649,
+                "std": 3.999,
+                "q25": 88.0,
+                "q75": 94.0
+              },
+              "sleep_deep_min": {
+                "unit": "min",
+                "median": 104.0,
+                "mean": 107.672,
+                "std": 36.116,
+                "q25": 87.0,
+                "q75": 124.0
+              },
+              "sleep_rem_min": {
+                "unit": "min",
+                "median": 101.0,
+                "mean": 107.936,
+                "std": 43.494,
+                "q25": 79.0,
+                "q75": 129.0
+              },
+              "sleep_light_min": {
+                "unit": "min",
+                "median": 303.0,
+                "mean": 330.441,
+                "std": 94.685,
+                "q25": 270.0,
+                "q75": 364.0
+              },
+              "sleep_awake_min": {
+                "unit": "min",
+                "median": 87.0,
+                "mean": 93.536,
+                "std": 28.787,
+                "q25": 74.0,
+                "q75": 109.0
+              }
+            }
+          },
+          {
+            "clusterId": 1,
+            "label": "Low Sleep Duration / Low Awake Time",
+            "topDrivers": [
+              {
+                "feature": "sleep_actual_min",
+                "scaledCentroid": -0.4036,
+                "direction": "below_median"
+              },
+              {
+                "feature": "sleep_awake_min",
+                "scaledCentroid": -0.399,
+                "direction": "below_median"
+              },
+              {
+                "feature": "sleep_light_min",
+                "scaledCentroid": -0.3114,
+                "direction": "below_median"
+              },
+              {
+                "feature": "sleep_deep_min",
+                "scaledCentroid": -0.3013,
+                "direction": "below_median"
+              }
+            ],
+            "trainCount": 915,
+            "trainShare": 0.7262,
+            "radiusP95Scaled": 3.461,
+            "centroidScaled": [
+              0.114617,
+              0.088644,
+              -0.4036,
+              0.246721,
+              -0.301292,
+              -0.247913,
+              -0.31142,
+              -0.398968
+            ],
+            "centroidOriginalMedian": [
+              11012.0,
+              58.0,
+              404.0,
+              94.099,
+              74.0,
+              76.0,
+              240.0,
+              56.0
+            ],
+            "featureStats": {
+              "steps": {
+                "unit": "steps/day",
+                "median": 11012.0,
+                "mean": 11308.43,
+                "std": 6595.996,
+                "q25": 6716.5,
+                "q75": 15825.5
+              },
+              "active_minutes": {
+                "unit": "min/day",
+                "median": 58.0,
+                "mean": 64.37,
+                "std": 59.159,
+                "q25": 15.0,
+                "q75": 98.0
+              },
+              "sleep_actual_min": {
+                "unit": "min",
+                "median": 404.0,
+                "mean": 397.886,
+                "std": 64.05,
+                "q25": 363.0,
+                "q75": 441.0
+              },
+              "sleep_efficiency_pct": {
+                "unit": "pct",
+                "median": 94.099,
+                "mean": 93.958,
+                "std": 3.239,
+                "q25": 92.0,
+                "q75": 96.0
+              },
+              "sleep_deep_min": {
+                "unit": "min",
+                "median": 74.0,
+                "mean": 73.816,
+                "std": 22.898,
+                "q25": 58.0,
+                "q75": 89.0
+              },
+              "sleep_rem_min": {
+                "unit": "min",
+                "median": 76.0,
+                "mean": 75.02,
+                "std": 27.983,
+                "q25": 55.0,
+                "q75": 94.0
+              },
+              "sleep_light_min": {
+                "unit": "min",
+                "median": 240.0,
+                "mean": 243.861,
+                "std": 53.887,
+                "q25": 211.5,
+                "q75": 277.5
+              },
+              "sleep_awake_min": {
+                "unit": "min",
+                "median": 56.0,
+                "mean": 56.389,
+                "std": 15.86,
+                "q25": 46.0,
+                "q75": 66.0
+              }
+            }
+          }
+        ]
+      },
+      "isolationForest": {
+        "nEstimators": 200,
+        "calibration": {
+          "contamination": 0.05,
+          "trainRawScoreQuantiles": {
+            "p01": 0.389025,
+            "p05": 0.398383,
+            "p10": 0.4039,
+            "p25": 0.41585,
+            "p50": 0.436983,
+            "p75": 0.47012,
+            "p90": 0.526228,
+            "p95": 0.57194,
+            "p99": 0.664706
+          },
+          "trainDecisionQuantiles": {
+            "p01": -0.092766,
+            "p05": -0.0,
+            "p10": 0.045713,
+            "p25": 0.10182,
+            "p50": 0.134958,
+            "p75": 0.15609,
+            "p90": 0.16804,
+            "p95": 0.173557,
+            "p99": 0.182915
+          },
+          "trainAnomalyRateDefaultThreshold": 0.05
+        },
+        "serializedForestPath": "/app/applet/ml/artifacts/models/activity_sleep_stages/isolation_forest.json"
+      },
+      "isolationForestWithinPerson": {
+        "trained": true,
+        "trainRows": 1259,
+        "trainParticipants": 11,
+        "minDaysPerPerson": 10,
+        "inputDefinition": "Within-person robust z-score: (x - median_p) / max(1.4826 * MAD_p, 1e-3), clipped [-8, 8].",
+        "trainRawScoreQuantiles": {
+          "p01": 0.353869,
+          "p05": 0.359649,
+          "p10": 0.364519,
+          "p25": 0.376422,
+          "p50": 0.395692,
+          "p75": 0.43307,
+          "p90": 0.499689,
+          "p95": 0.548847,
+          "p99": 0.672753
+        },
+        "trainDecisionQuantiles": {
+          "p01": -0.123907,
+          "p05": -0.0,
+          "p10": 0.049157,
+          "p25": 0.115777,
+          "p50": 0.153155,
+          "p75": 0.172424,
+          "p90": 0.184328,
+          "p95": 0.189198,
+          "p99": 0.194977
+        },
+        "trainAnomalyRateDefaultThreshold": 0.05,
+        "serializedForestPath": "/app/applet/ml/artifacts/models/activity_sleep_stages/isolation_forest_within_person.json"
+      },
+      "limitations": [
+        "Trained on PMData Fitbit Versa 2 cohort (n<=16 participants) because PMData provides exact sleep-stage minutes; validate cautiously before generalizing across large populations.",
+        "Unsupervised clustering and anomaly detection describe statistical patterns\u2014never clinical diagnoses.",
+        "Complete-case rows only for each feature variant; missing fields must route to a compatible lower-dimensional variant instead of fabricating inputs."
+      ]
+    },
+    "cardio_activity_sleep": {
+      "trained": true,
+      "name": "cardio_activity_sleep",
+      "primaryDataset": "lifesnaps",
+      "description": "Resting heart rate paired with daily activity and sleep metrics (for devices without HRV).",
+      "features": [
+        "rhr_bpm",
+        "steps",
+        "active_minutes",
+        "sleep_actual_min",
+        "sleep_efficiency_pct"
+      ],
+      "units": {
+        "rhr_bpm": "bpm",
+        "steps": "steps/day",
+        "active_minutes": "min/day",
+        "sleep_actual_min": "min",
+        "sleep_efficiency_pct": "pct"
+      },
+      "trainRows": 2269,
+      "trainParticipants": 51,
+      "holdoutTestRows": 1239,
+      "holdoutTestParticipants": 18,
+      "scaler": {
+        "method": "RobustScaler(median, IQR) with std fallback and [p01, p99] clip",
+        "featureNames": [
+          "rhr_bpm",
+          "steps",
+          "active_minutes",
+          "sleep_actual_min",
+          "sleep_efficiency_pct"
+        ],
+        "medians": [
+          65.829176,
+          7880.0,
+          30.0,
+          404.0,
+          95.0
+        ],
+        "iqrs": [
+          9.884766,
+          6503.0,
+          59.0,
+          103.0,
+          4.0
+        ],
+        "means": [
+          65.610952,
+          8770.563244,
+          44.886734,
+          396.149405,
+          93.684442
+        ],
+        "stds": [
+          7.521848,
+          5304.196542,
+          50.209398,
+          99.340998,
+          7.322396
+        ],
+        "clipLow": [
+          46.707735,
+          385.68,
+          0.0,
+          75.68,
+          52.68
+        ],
+        "clipHigh": [
+          80.935218,
+          25912.08,
+          221.64,
+          650.92,
+          100.0
+        ]
+      },
+      "kmeans": {
+        "k": 2,
+        "scaler": {
+          "method": "WinsorizedZScore([p02, p98] -> mean/std -> clip[-3, 3])",
+          "featureNames": [
+            "rhr_bpm",
+            "steps",
+            "active_minutes",
+            "sleep_actual_min",
+            "sleep_efficiency_pct"
+          ],
+          "means": [
+            65.602525,
+            8683.60848,
+            43.91249,
+            394.986144,
+            93.852605
+          ],
+          "stds": [
+            7.367135,
+            4981.51442,
+            46.308775,
+            90.731482,
+            6.192322
+          ],
+          "clipLow": [
+            48.176157,
+            645.76,
+            0.0,
+            120.72,
+            59.36
+          ],
+          "clipHigh": [
+            79.498652,
+            22254.08,
+            186.64,
+            581.64,
+            99.0
+          ],
+          "zClip": 3.0
+        },
+        "kSearch": [
+          {
+            "k": 2,
+            "silhouette": 0.2944,
+            "inertia": 7227.06,
+            "minClusterShare": 0.3213,
+            "cvStabilityAri": 0.9432,
+            "eligible": true
+          },
+          {
+            "k": 3,
+            "silhouette": 0.2058,
+            "inertia": 6126.78,
+            "minClusterShare": 0.2534,
+            "cvStabilityAri": 0.7473,
+            "eligible": true
+          },
+          {
+            "k": 4,
+            "silhouette": 0.2095,
+            "inertia": 5300.86,
+            "minClusterShare": 0.1732,
+            "cvStabilityAri": 0.8525,
+            "eligible": true
+          },
+          {
+            "k": 5,
+            "silhouette": 0.208,
+            "inertia": 4759.66,
+            "minClusterShare": 0.1234,
+            "cvStabilityAri": 0.6173,
+            "eligible": true
+          }
+        ],
+        "centroidsScaled": [
+          [
+            0.227853,
+            -0.510991,
+            -0.538876,
+            -0.012393,
+            0.115584
+          ],
+          [
+            -0.481336,
+            1.079461,
+            1.133084,
+            0.027632,
+            -0.052938
+          ]
+        ],
+        "clusterRadiusP95Scaled": [
+          2.819395,
+          3.422478
+        ],
+        "clusterProfiles": [
+          {
+            "clusterId": 0,
+            "label": "Low Active Minutes / Low Steps",
+            "topDrivers": [
+              {
+                "feature": "active_minutes",
+                "scaledCentroid": -0.5389,
+                "direction": "below_median"
+              },
+              {
+                "feature": "steps",
+                "scaledCentroid": -0.511,
+                "direction": "below_median"
+              },
+              {
+                "feature": "rhr_bpm",
+                "scaledCentroid": 0.2279,
+                "direction": "above_median"
+              },
+              {
+                "feature": "sleep_efficiency_pct",
+                "scaledCentroid": 0.1156,
+                "direction": "above_median"
+              }
+            ],
+            "trainCount": 1540,
+            "trainShare": 0.6787,
+            "radiusP95Scaled": 2.8194,
+            "centroidScaled": [
+              0.227853,
+              -0.510991,
+              -0.538876,
+              -0.012393,
+              0.115584
+            ],
+            "centroidOriginalMedian": [
+              67.538,
+              6110.0,
+              13.0,
+              402.0,
+              95.0
+            ],
+            "featureStats": {
+              "rhr_bpm": {
+                "unit": "bpm",
+                "median": 67.538,
+                "mean": 67.311,
+                "std": 7.081,
+                "q25": 62.65,
+                "q75": 72.28
+              },
+              "steps": {
+                "unit": "steps/day",
+                "median": 6110.0,
+                "mean": 6129.435,
+                "std": 2937.373,
+                "q25": 4097.75,
+                "q75": 8115.25
+              },
+              "active_minutes": {
+                "unit": "min/day",
+                "median": 13.0,
+                "mean": 18.958,
+                "std": 19.864,
+                "q25": 0.0,
+                "q75": 32.0
+              },
+              "sleep_actual_min": {
+                "unit": "min",
+                "median": 402.0,
+                "mean": 394.926,
+                "std": 102.335,
+                "q25": 346.75,
+                "q75": 454.0
+              },
+              "sleep_efficiency_pct": {
+                "unit": "pct",
+                "median": 95.0,
+                "mean": 94.335,
+                "std": 5.422,
+                "q25": 93.0,
+                "q75": 97.0
+              }
+            }
+          },
+          {
+            "clusterId": 1,
+            "label": "High Active Minutes / High Steps",
+            "topDrivers": [
+              {
+                "feature": "active_minutes",
+                "scaledCentroid": 1.1331,
+                "direction": "above_median"
+              },
+              {
+                "feature": "steps",
+                "scaledCentroid": 1.0795,
+                "direction": "above_median"
+              },
+              {
+                "feature": "rhr_bpm",
+                "scaledCentroid": -0.4813,
+                "direction": "below_median"
+              },
+              {
+                "feature": "sleep_efficiency_pct",
+                "scaledCentroid": -0.0529,
+                "direction": "below_median"
+              }
+            ],
+            "trainCount": 729,
+            "trainShare": 0.3213,
+            "radiusP95Scaled": 3.4225,
+            "centroidScaled": [
+              -0.481336,
+              1.079461,
+              1.133084,
+              0.027632,
+              -0.052938
+            ],
+            "centroidOriginalMedian": [
+              62.719,
+              13541.0,
+              87.0,
+              406.0,
+              95.0
+            ],
+            "featureStats": {
+              "rhr_bpm": {
+                "unit": "bpm",
+                "median": 62.719,
+                "mean": 62.019,
+                "std": 7.154,
+                "q25": 57.434,
+                "q75": 67.397
+              },
+              "steps": {
+                "unit": "steps/day",
+                "median": 13541.0,
+                "mean": 14349.901,
+                "std": 4845.261,
+                "q25": 11026.0,
+                "q75": 16718.0
+              },
+              "active_minutes": {
+                "unit": "min/day",
+                "median": 87.0,
+                "mean": 99.661,
+                "std": 50.917,
+                "q25": 65.0,
+                "q75": 122.0
+              },
+              "sleep_actual_min": {
+                "unit": "min",
+                "median": 406.0,
+                "mean": 398.734,
+                "std": 92.646,
+                "q25": 354.0,
+                "q75": 451.0
+              },
+              "sleep_efficiency_pct": {
+                "unit": "pct",
+                "median": 95.0,
+                "mean": 92.31,
+                "std": 10.1,
+                "q25": 92.0,
+                "q75": 97.0
+              }
+            }
+          }
+        ]
+      },
+      "isolationForest": {
+        "nEstimators": 200,
+        "calibration": {
+          "contamination": 0.05,
+          "trainRawScoreQuantiles": {
+            "p01": 0.383919,
+            "p05": 0.390169,
+            "p10": 0.395302,
+            "p25": 0.408566,
+            "p50": 0.434082,
+            "p75": 0.475201,
+            "p90": 0.531756,
+            "p95": 0.570597,
+            "p99": 0.658039
+          },
+          "trainDecisionQuantiles": {
+            "p01": -0.087442,
+            "p05": 0.0,
+            "p10": 0.038841,
+            "p25": 0.095396,
+            "p50": 0.136515,
+            "p75": 0.162031,
+            "p90": 0.175295,
+            "p95": 0.180428,
+            "p99": 0.186678
+          },
+          "trainAnomalyRateDefaultThreshold": 0.0502
+        },
+        "serializedForestPath": "/app/applet/ml/artifacts/models/cardio_activity_sleep/isolation_forest.json"
+      },
+      "isolationForestWithinPerson": {
+        "trained": true,
+        "trainRows": 2247,
+        "trainParticipants": 42,
+        "minDaysPerPerson": 10,
+        "inputDefinition": "Within-person robust z-score: (x - median_p) / max(1.4826 * MAD_p, 1e-3), clipped [-8, 8].",
+        "trainRawScoreQuantiles": {
+          "p01": 0.360276,
+          "p05": 0.366382,
+          "p10": 0.370078,
+          "p25": 0.383188,
+          "p50": 0.407608,
+          "p75": 0.452346,
+          "p90": 0.509481,
+          "p95": 0.543326,
+          "p99": 0.61281
+        },
+        "trainDecisionQuantiles": {
+          "p01": -0.069484,
+          "p05": -0.0,
+          "p10": 0.033845,
+          "p25": 0.09098,
+          "p50": 0.135718,
+          "p75": 0.160138,
+          "p90": 0.173248,
+          "p95": 0.176944,
+          "p99": 0.18305
+        },
+        "trainAnomalyRateDefaultThreshold": 0.0503,
+        "serializedForestPath": "/app/applet/ml/artifacts/models/cardio_activity_sleep/isolation_forest_within_person.json"
+      },
+      "limitations": [
+        "Trained on European adult cohort wearing Fitbit Sense (LifeSnaps, n<=71). May exhibit baseline shift on different populations or wearable vendors.",
+        "Unsupervised clustering and anomaly detection describe statistical patterns\u2014never clinical diagnoses.",
+        "Complete-case rows only for each feature variant; missing fields must route to a compatible lower-dimensional variant instead of fabricating inputs."
+      ]
+    },
+    "energy_activity_sleep": {
+      "trained": true,
+      "name": "energy_activity_sleep",
+      "primaryDataset": "lifesnaps",
+      "description": "Total daily energy expenditure (TDEE = BMR + active) paired with steps, MVPA, and sleep.",
+      "features": [
+        "steps",
+        "active_minutes",
+        "total_energy_kcal",
+        "sleep_actual_min",
+        "sleep_efficiency_pct"
+      ],
+      "units": {
+        "steps": "steps/day",
+        "active_minutes": "min/day",
+        "total_energy_kcal": "kcal/day",
+        "sleep_actual_min": "min",
+        "sleep_efficiency_pct": "pct"
+      },
+      "trainRows": 2297,
+      "trainParticipants": 51,
+      "holdoutTestRows": 1243,
+      "holdoutTestParticipants": 18,
+      "scaler": {
+        "method": "RobustScaler(median, IQR) with std fallback and [p01, p99] clip",
+        "featureNames": [
+          "steps",
+          "active_minutes",
+          "total_energy_kcal",
+          "sleep_actual_min",
+          "sleep_efficiency_pct"
+        ],
+        "medians": [
+          7829.0,
+          30.0,
+          2363.49,
+          403.0,
+          95.0
+        ],
+        "iqrs": [
+          6540.0,
+          59.0,
+          830.01,
+          104.0,
+          4.0
+        ],
+        "means": [
+          8681.134523,
+          44.427514,
+          2444.6965,
+          395.358729,
+          93.719199
+        ],
+        "stds": [
+          5341.660382,
+          50.099293,
+          666.172907,
+          100.698376,
+          7.295966
+        ],
+        "clipLow": [
+          188.4,
+          0.0,
+          1242.8836,
+          73.92,
+          52.96
+        ],
+        "clipHigh": [
+          25864.76,
+          221.08,
+          4347.7532,
+          655.2,
+          100.0
+        ]
+      },
+      "kmeans": {
+        "k": 2,
+        "scaler": {
+          "method": "WinsorizedZScore([p02, p98] -> mean/std -> clip[-3, 3])",
+          "featureNames": [
+            "steps",
+            "active_minutes",
+            "total_energy_kcal",
+            "sleep_actual_min",
+            "sleep_efficiency_pct"
+          ],
+          "means": [
+            8592.131458,
+            43.453931,
+            2438.082086,
+            394.085189,
+            93.892904
+          ],
+          "stds": [
+            5019.199826,
+            46.19491,
+            637.149004,
+            92.499707,
+            6.109268
+          ],
+          "clipLow": [
+            430.0,
+            0.0,
+            1297.212,
+            111.92,
+            59.92
+          ],
+          "clipHigh": [
+            22143.76,
+            186.08,
+            4029.3624,
+            582.16,
+            99.08
+          ],
+          "zClip": 3.0
+        },
+        "kSearch": [
+          {
+            "k": 2,
+            "silhouette": 0.3444,
+            "inertia": 6614.81,
+            "minClusterShare": 0.323,
+            "cvStabilityAri": 0.9446,
+            "eligible": true
+          },
+          {
+            "k": 3,
+            "silhouette": 0.2504,
+            "inertia": 5561.82,
+            "minClusterShare": 0.2138,
+            "cvStabilityAri": 0.8013,
+            "eligible": true
+          },
+          {
+            "k": 4,
+            "silhouette": 0.247,
+            "inertia": 4702.99,
+            "minClusterShare": 0.1297,
+            "cvStabilityAri": 0.9203,
+            "eligible": true
+          },
+          {
+            "k": 5,
+            "silhouette": 0.2564,
+            "inertia": 4290.27,
+            "minClusterShare": 0.0266,
+            "cvStabilityAri": 0.8287,
+            "eligible": false
+          }
+        ],
+        "centroidsScaled": [
+          [
+            1.080062,
+            1.103382,
+            0.977233,
+            -0.023327,
+            -0.022282
+          ],
+          [
+            -0.51026,
+            -0.523938,
+            -0.46168,
+            0.012614,
+            0.100255
+          ]
+        ],
+        "clusterRadiusP95Scaled": [
+          3.274437,
+          2.748124
+        ],
+        "clusterProfiles": [
+          {
+            "clusterId": 0,
+            "label": "High Active Minutes / High Steps",
+            "topDrivers": [
+              {
+                "feature": "active_minutes",
+                "scaledCentroid": 1.1034,
+                "direction": "above_median"
+              },
+              {
+                "feature": "steps",
+                "scaledCentroid": 1.0801,
+                "direction": "above_median"
+              },
+              {
+                "feature": "total_energy_kcal",
+                "scaledCentroid": 0.9772,
+                "direction": "above_median"
+              },
+              {
+                "feature": "sleep_actual_min",
+                "scaledCentroid": -0.0233,
+                "direction": "below_median"
+              }
+            ],
+            "trainCount": 737,
+            "trainShare": 0.3209,
+            "radiusP95Scaled": 3.2744,
+            "centroidScaled": [
+              1.080062,
+              1.103382,
+              0.977233,
+              -0.023327,
+              -0.022282
+            ],
+            "centroidOriginalMedian": [
+              13408.0,
+              86.0,
+              3087.37,
+              402.0,
+              95.0
+            ],
+            "featureStats": {
+              "steps": {
+                "unit": "steps/day",
+                "median": 13408.0,
+                "mean": 14305.872,
+                "std": 4823.212,
+                "q25": 11013.0,
+                "q75": 16685.0
+              },
+              "active_minutes": {
+                "unit": "min/day",
+                "median": 86.0,
+                "mean": 97.719,
+                "std": 52.5,
+                "q25": 63.0,
+                "q75": 122.0
+              },
+              "total_energy_kcal": {
+                "unit": "kcal/day",
+                "median": 3087.37,
+                "mean": 3087.107,
+                "std": 617.616,
+                "q25": 2621.39,
+                "q75": 3466.13
+              },
+              "sleep_actual_min": {
+                "unit": "min",
+                "median": 402.0,
+                "mean": 392.953,
+                "std": 97.327,
+                "q25": 349.0,
+                "q75": 449.0
+              },
+              "sleep_efficiency_pct": {
+                "unit": "pct",
+                "median": 95.0,
+                "mean": 92.703,
+                "std": 9.491,
+                "q25": 92.0,
+                "q75": 97.0
+              }
+            }
+          },
+          {
+            "clusterId": 1,
+            "label": "Low Active Minutes / Low Steps",
+            "topDrivers": [
+              {
+                "feature": "active_minutes",
+                "scaledCentroid": -0.5239,
+                "direction": "below_median"
+              },
+              {
+                "feature": "steps",
+                "scaledCentroid": -0.5103,
+                "direction": "below_median"
+              },
+              {
+                "feature": "total_energy_kcal",
+                "scaledCentroid": -0.4617,
+                "direction": "below_median"
+              },
+              {
+                "feature": "sleep_efficiency_pct",
+                "scaledCentroid": 0.1003,
+                "direction": "above_median"
+              }
+            ],
+            "trainCount": 1560,
+            "trainShare": 0.6791,
+            "radiusP95Scaled": 2.7481,
+            "centroidScaled": [
+              -0.51026,
+              -0.523938,
+              -0.46168,
+              0.012614,
+              0.100255
+            ],
+            "centroidOriginalMedian": [
+              6044.0,
+              13.0,
+              2145.025,
+              404.0,
+              95.0
+            ],
+            "featureStats": {
+              "steps": {
+                "unit": "steps/day",
+                "median": 6044.0,
+                "mean": 6023.806,
+                "std": 3002.48,
+                "q25": 4020.5,
+                "q75": 8068.25
+              },
+              "active_minutes": {
+                "unit": "min/day",
+                "median": 13.0,
+                "mean": 19.251,
+                "std": 20.445,
+                "q25": 0.0,
+                "q75": 32.0
+              },
+              "total_energy_kcal": {
+                "unit": "kcal/day",
+                "median": 2145.025,
+                "mean": 2141.199,
+                "std": 431.457,
+                "q25": 1846.78,
+                "q75": 2456.575
+              },
+              "sleep_actual_min": {
+                "unit": "min",
+                "median": 404.0,
+                "mean": 396.496,
+                "std": 102.233,
+                "q25": 349.75,
+                "q75": 454.0
+              },
+              "sleep_efficiency_pct": {
+                "unit": "pct",
+                "median": 95.0,
+                "mean": 94.199,
+                "std": 5.925,
+                "q25": 93.0,
+                "q75": 97.0
+              }
+            }
+          }
+        ]
+      },
+      "isolationForest": {
+        "nEstimators": 200,
+        "calibration": {
+          "contamination": 0.05,
+          "trainRawScoreQuantiles": {
+            "p01": 0.379269,
+            "p05": 0.385824,
+            "p10": 0.391754,
+            "p25": 0.40537,
+            "p50": 0.429878,
+            "p75": 0.474167,
+            "p90": 0.53318,
+            "p95": 0.587381,
+            "p99": 0.660363
+          },
+          "trainDecisionQuantiles": {
+            "p01": -0.072982,
+            "p05": -0.0,
+            "p10": 0.054201,
+            "p25": 0.113214,
+            "p50": 0.157503,
+            "p75": 0.182011,
+            "p90": 0.195627,
+            "p95": 0.201557,
+            "p99": 0.208112
+          },
+          "trainAnomalyRateDefaultThreshold": 0.0501
+        },
+        "serializedForestPath": "/app/applet/ml/artifacts/models/energy_activity_sleep/isolation_forest.json"
+      },
+      "isolationForestWithinPerson": {
+        "trained": true,
+        "trainRows": 2269,
+        "trainParticipants": 42,
+        "minDaysPerPerson": 10,
+        "inputDefinition": "Within-person robust z-score: (x - median_p) / max(1.4826 * MAD_p, 1e-3), clipped [-8, 8].",
+        "trainRawScoreQuantiles": {
+          "p01": 0.351553,
+          "p05": 0.356029,
+          "p10": 0.359206,
+          "p25": 0.372907,
+          "p50": 0.395231,
+          "p75": 0.442267,
+          "p90": 0.51617,
+          "p95": 0.551806,
+          "p99": 0.62819
+        },
+        "trainDecisionQuantiles": {
+          "p01": -0.076384,
+          "p05": 0.0,
+          "p10": 0.035636,
+          "p25": 0.109539,
+          "p50": 0.156575,
+          "p75": 0.178899,
+          "p90": 0.192599,
+          "p95": 0.195777,
+          "p99": 0.200253
+        },
+        "trainAnomalyRateDefaultThreshold": 0.0502,
+        "serializedForestPath": "/app/applet/ml/artifacts/models/energy_activity_sleep/isolation_forest_within_person.json"
+      },
+      "limitations": [
+        "Trained on European adult cohort wearing Fitbit Sense (LifeSnaps, n<=71). May exhibit baseline shift on different populations or wearable vendors.",
+        "Unsupervised clustering and anomaly detection describe statistical patterns\u2014never clinical diagnoses.",
+        "Complete-case rows only for each feature variant; missing fields must route to a compatible lower-dimensional variant instead of fabricating inputs.",
+        "Uses total_energy_kcal (TDEE = BMR + active), which depends on body mass, height, age, and sex\u2014not interchangeable with active_energy_kcal."
+      ]
+    },
+    "full_biometric_hrv": {
+      "trained": true,
+      "name": "full_biometric_hrv",
+      "primaryDataset": "lifesnaps",
+      "description": "Full wearable autonomic profile from LifeSnaps: HRV (RMSSD), RHR, steps, active minutes, sleep duration, efficiency, and awake time.",
+      "features": [
+        "hrv_rmssd_ms",
+        "rhr_bpm",
+        "steps",
+        "active_minutes",
+        "sleep_actual_min",
+        "sleep_efficiency_pct",
+        "sleep_awake_min"
+      ],
+      "units": {
+        "hrv_rmssd_ms": "ms",
+        "rhr_bpm": "bpm",
+        "steps": "steps/day",
+        "active_minutes": "min/day",
+        "sleep_actual_min": "min",
+        "sleep_efficiency_pct": "pct",
+        "sleep_awake_min": "min"
+      },
+      "trainRows": 1551,
+      "trainParticipants": 31,
+      "holdoutTestRows": 870,
+      "holdoutTestParticipants": 12,
+      "scaler": {
+        "method": "RobustScaler(median, IQR) with std fallback and [p01, p99] clip",
+        "featureNames": [
+          "hrv_rmssd_ms",
+          "rhr_bpm",
+          "steps",
+          "active_minutes",
+          "sleep_actual_min",
+          "sleep_efficiency_pct",
+          "sleep_awake_min"
+        ],
+        "medians": [
+          38.154,
+          66.577619,
+          8066.0,
+          32.0,
+          406.0,
+          95.0,
+          56.0
+        ],
+        "iqrs": [
+          25.817,
+          9.970318,
+          6808.0,
+          58.5,
+          101.5,
+          4.0,
+          26.0
+        ],
+        "means": [
+          42.867772,
+          66.540526,
+          8937.678917,
+          45.489362,
+          405.623469,
+          92.771115,
+          59.059961
+        ],
+        "stds": [
+          19.973891,
+          7.326557,
+          5372.327561,
+          50.848428,
+          90.037087,
+          8.48322,
+          22.204713
+        ],
+        "clipLow": [
+          13.917,
+          50.091379,
+          379.0,
+          0.0,
+          196.5,
+          50.0,
+          22.0
+        ],
+        "clipHigh": [
+          98.077,
+          81.498178,
+          25851.5,
+          223.0,
+          677.0,
+          99.0,
+          116.0
+        ]
+      },
+      "kmeans": {
+        "k": 2,
+        "scaler": {
+          "method": "WinsorizedZScore([p02, p98] -> mean/std -> clip[-3, 3])",
+          "featureNames": [
+            "hrv_rmssd_ms",
+            "rhr_bpm",
+            "steps",
+            "active_minutes",
+            "sleep_actual_min",
+            "sleep_efficiency_pct",
+            "sleep_awake_min"
+          ],
+          "means": [
+            42.778227,
+            66.532624,
+            8857.324952,
+            44.459703,
+            403.967118,
+            92.89942,
+            58.571889
+          ],
+          "stds": [
+            19.493909,
+            7.200849,
+            5064.02724,
+            46.639482,
+            80.473427,
+            7.744564,
+            18.852267
+          ],
+          "clipLow": [
+            16.385,
+            51.075068,
+            717.0,
+            0.0,
+            225.0,
+            54.0,
+            24.0
+          ],
+          "clipHigh": [
+            92.183,
+            80.368442,
+            22634.0,
+            190.0,
+            603.0,
+            99.0,
+            105.0
+          ],
+          "zClip": 3.0
+        },
+        "kSearch": [
+          {
+            "k": 2,
+            "silhouette": 0.2324,
+            "inertia": 7841.11,
+            "minClusterShare": 0.3617,
+            "cvStabilityAri": 0.8351,
+            "eligible": true
+          },
+          {
+            "k": 3,
+            "silhouette": 0.1903,
+            "inertia": 6616.56,
+            "minClusterShare": 0.2689,
+            "cvStabilityAri": 0.8332,
+            "eligible": true
+          },
+          {
+            "k": 4,
+            "silhouette": 0.1979,
+            "inertia": 5827.34,
+            "minClusterShare": 0.1702,
+            "cvStabilityAri": 0.751,
+            "eligible": true
+          },
+          {
+            "k": 5,
+            "silhouette": 0.2053,
+            "inertia": 5317.14,
+            "minClusterShare": 0.04,
+            "cvStabilityAri": 0.7683,
+            "eligible": false
+          }
+        ],
+        "centroidsScaled": [
+          [
+            -0.375034,
+            0.404446,
+            -0.4612,
+            -0.502589,
+            -0.103936,
+            0.212975,
+            -0.119599
+          ],
+          [
+            0.661824,
+            -0.713727,
+            0.813882,
+            0.880047,
+            0.183417,
+            -0.204378,
+            0.211058
+          ]
+        ],
+        "clusterRadiusP95Scaled": [
+          3.174986,
+          3.905005
+        ],
+        "clusterProfiles": [
+          {
+            "clusterId": 0,
+            "label": "Low Active Minutes / Low Steps",
+            "topDrivers": [
+              {
+                "feature": "active_minutes",
+                "scaledCentroid": -0.5026,
+                "direction": "below_median"
+              },
+              {
+                "feature": "steps",
+                "scaledCentroid": -0.4612,
+                "direction": "below_median"
+              },
+              {
+                "feature": "rhr_bpm",
+                "scaledCentroid": 0.4044,
+                "direction": "above_median"
+              },
+              {
+                "feature": "hrv_rmssd_ms",
+                "scaledCentroid": -0.375,
+                "direction": "below_median"
+              }
+            ],
+            "trainCount": 990,
+            "trainShare": 0.6383,
+            "radiusP95Scaled": 3.175,
+            "centroidScaled": [
+              -0.375034,
+              0.404446,
+              -0.4612,
+              -0.502589,
+              -0.103936,
+              0.212975,
+              -0.119599
+            ],
+            "centroidOriginalMedian": [
+              32.649,
+              69.497,
+              6152.0,
+              13.0,
+              397.0,
+              95.0,
+              54.0
+            ],
+            "featureStats": {
+              "hrv_rmssd_ms": {
+                "unit": "ms",
+                "median": 32.649,
+                "mean": 35.411,
+                "std": 14.798,
+                "q25": 25.385,
+                "q75": 41.868
+              },
+              "rhr_bpm": {
+                "unit": "bpm",
+                "median": 69.497,
+                "mean": 69.493,
+                "std": 6.083,
+                "q25": 64.761,
+                "q75": 73.967
+              },
+              "steps": {
+                "unit": "steps/day",
+                "median": 6152.0,
+                "mean": 6510.238,
+                "std": 3521.648,
+                "q25": 4056.25,
+                "q75": 8761.5
+              },
+              "active_minutes": {
+                "unit": "min/day",
+                "median": 13.0,
+                "mean": 21.019,
+                "std": 24.086,
+                "q25": 0.0,
+                "q75": 34.75
+              },
+              "sleep_actual_min": {
+                "unit": "min",
+                "median": 397.0,
+                "mean": 396.398,
+                "std": 88.486,
+                "q25": 342.0,
+                "q75": 447.0
+              },
+              "sleep_efficiency_pct": {
+                "unit": "pct",
+                "median": 95.0,
+                "mean": 94.535,
+                "std": 3.359,
+                "q25": 93.0,
+                "q75": 97.0
+              },
+              "sleep_awake_min": {
+                "unit": "min",
+                "median": 54.0,
+                "mean": 56.484,
+                "std": 20.198,
+                "q25": 42.0,
+                "q75": 69.0
+              }
+            }
+          },
+          {
+            "clusterId": 1,
+            "label": "High Active Minutes / High Steps",
+            "topDrivers": [
+              {
+                "feature": "active_minutes",
+                "scaledCentroid": 0.88,
+                "direction": "above_median"
+              },
+              {
+                "feature": "steps",
+                "scaledCentroid": 0.8139,
+                "direction": "above_median"
+              },
+              {
+                "feature": "rhr_bpm",
+                "scaledCentroid": -0.7137,
+                "direction": "below_median"
+              },
+              {
+                "feature": "hrv_rmssd_ms",
+                "scaledCentroid": 0.6618,
+                "direction": "above_median"
+              }
+            ],
+            "trainCount": 561,
+            "trainShare": 0.3617,
+            "radiusP95Scaled": 3.905,
+            "centroidScaled": [
+              0.661824,
+              -0.713727,
+              0.813882,
+              0.880047,
+              0.183417,
+              -0.204378,
+              0.211058
+            ],
+            "centroidOriginalMedian": [
+              53.697,
+              61.538,
+              12404.0,
+              76.0,
+              419.0,
+              94.0,
+              60.0
+            ],
+            "featureStats": {
+              "hrv_rmssd_ms": {
+                "unit": "ms",
+                "median": 53.697,
+                "mean": 56.026,
+                "std": 21.102,
+                "q25": 40.613,
+                "q75": 72.933
+              },
+              "rhr_bpm": {
+                "unit": "bpm",
+                "median": 61.538,
+                "mean": 61.33,
+                "std": 6.369,
+                "q25": 56.371,
+                "q75": 66.309
+              },
+              "steps": {
+                "unit": "steps/day",
+                "median": 12404.0,
+                "mean": 13221.398,
+                "std": 5400.006,
+                "q25": 9463.0,
+                "q75": 16186.0
+              },
+              "active_minutes": {
+                "unit": "min/day",
+                "median": 76.0,
+                "mean": 88.672,
+                "std": 56.596,
+                "q25": 50.0,
+                "q75": 116.0
+              },
+              "sleep_actual_min": {
+                "unit": "min",
+                "median": 419.0,
+                "mean": 421.904,
+                "std": 90.445,
+                "q25": 366.0,
+                "q75": 469.0
+              },
+              "sleep_efficiency_pct": {
+                "unit": "pct",
+                "median": 94.0,
+                "mean": 89.658,
+                "std": 12.801,
+                "q25": 91.0,
+                "q75": 96.0
+              },
+              "sleep_awake_min": {
+                "unit": "min",
+                "median": 60.0,
+                "mean": 63.606,
+                "std": 24.715,
+                "q25": 49.0,
+                "q75": 75.0
+              }
+            }
+          }
+        ]
+      },
+      "isolationForest": {
+        "nEstimators": 200,
+        "calibration": {
+          "contamination": 0.05,
+          "trainRawScoreQuantiles": {
+            "p01": 0.389198,
+            "p05": 0.397055,
+            "p10": 0.403492,
+            "p25": 0.417503,
+            "p50": 0.439602,
+            "p75": 0.476516,
+            "p90": 0.528488,
+            "p95": 0.562968,
+            "p99": 0.637014
+          },
+          "trainDecisionQuantiles": {
+            "p01": -0.074046,
+            "p05": 0.0,
+            "p10": 0.03448,
+            "p25": 0.086451,
+            "p50": 0.123365,
+            "p75": 0.145464,
+            "p90": 0.159475,
+            "p95": 0.165913,
+            "p99": 0.17377
+          },
+          "trainAnomalyRateDefaultThreshold": 0.0503
+        },
+        "serializedForestPath": "/app/applet/ml/artifacts/models/full_biometric_hrv/isolation_forest.json"
+      },
+      "isolationForestWithinPerson": {
+        "trained": true,
+        "trainRows": 1530,
+        "trainParticipants": 27,
+        "minDaysPerPerson": 10,
+        "inputDefinition": "Within-person robust z-score: (x - median_p) / max(1.4826 * MAD_p, 1e-3), clipped [-8, 8].",
+        "trainRawScoreQuantiles": {
+          "p01": 0.359884,
+          "p05": 0.366387,
+          "p10": 0.37191,
+          "p25": 0.385302,
+          "p50": 0.411716,
+          "p75": 0.451289,
+          "p90": 0.502385,
+          "p95": 0.52752,
+          "p99": 0.596802
+        },
+        "trainDecisionQuantiles": {
+          "p01": -0.069282,
+          "p05": 0.0,
+          "p10": 0.025135,
+          "p25": 0.076232,
+          "p50": 0.115804,
+          "p75": 0.142219,
+          "p90": 0.15561,
+          "p95": 0.161133,
+          "p99": 0.167636
+        },
+        "trainAnomalyRateDefaultThreshold": 0.0503,
+        "serializedForestPath": "/app/applet/ml/artifacts/models/full_biometric_hrv/isolation_forest_within_person.json"
+      },
+      "limitations": [
+        "Trained on European adult cohort wearing Fitbit Sense (LifeSnaps, n<=71). May exhibit baseline shift on different populations or wearable vendors.",
+        "Unsupervised clustering and anomaly detection describe statistical patterns\u2014never clinical diagnoses.",
+        "Complete-case rows only for each feature variant; missing fields must route to a compatible lower-dimensional variant instead of fabricating inputs.",
+        "Trained strictly on RMSSD (ms). Do not feed SDNN, LF/HF, or entropy HRV metrics into this variant."
+      ]
+    }
+  }
+}

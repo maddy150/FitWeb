@@ -1,0 +1,181 @@
+{
+  "bundleVersion": "fitweb-global-ml-v1.0.0",
+  "schemaVersion": "1.0.0",
+  "targetContract": "AnalyticsDayRecord@v1",
+  "exportedAt": "2026-12-19T13:10:22.680636+00:00",
+  "inferenceCompatibility": {
+    "runtime": "Pure TypeScript / JavaScript or Python (zero sklearn required for JSON bundles).",
+    "kmeansAssignment": "Clip each feature to kmeans.scaler.clipLow..clipHigh, compute clip((x - kmeans.scaler.means[i]) / kmeans.scaler.stds[i], -zClip, zClip), assign nearest centroid by Euclidean distance, normalize distance vs clusterRadiusP95Scaled.",
+    "isolationForestScoring": "Walk forest.trees[] with scaled vector x; track depth + c(nNodeSamples[leaf]); rawScore = 2^(-meanDepth / forest.cFactor); decisionFunction = -rawScore - forest.offset."
+  },
+  "datasets": {
+    "lifesnaps": {
+      "name": "LifeSnaps: a 4-month multi-modal dataset capturing unobtrusive snapshots of our lives in the wild",
+      "authors": "Yfantidou, S., Constantinides, M., Spathis, D., Vakali, A., Quercia, D., & Kawsar, F. (2022)",
+      "publication": "Scientific Data (Nature Portfolio), 2022",
+      "repository": "Zenodo record 7229547 (https://doi.org/10.5281/zenodo.7229547)",
+      "license": "CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)",
+      "role": "primary_training_and_holdout_eval",
+      "device": "Fitbit Sense",
+      "expected_archive": "rais_anonymized.zip",
+      "expected_md5": "726afe263ab4b900a721eac19b2ca13a"
+    },
+    "pmdata": {
+      "name": "PMData: A Sports Logging Dataset",
+      "authors": "Thambawita, V., Hicks, S. A., Borgli, H., Stensland, H. K., Jha, D., Svensen, M. K., et al. (2020)",
+      "publication": "ACM MMSys 2020 / SimulaMet",
+      "repository": "OSF node vx4bk (https://osf.io/vx4bk/) & https://datasets.simula.no/pmdata/",
+      "license": "CC BY-NC 4.0 (verified from official OSF license.txt: https://creativecommons.org/licenses/by-nc/4.0/legalcode)",
+      "role": "secondary_independent_cross_dataset_validation",
+      "device": "Fitbit Versa 2 + PMSys + Google Forms"
+    }
+  },
+  "preprocessingSummary": {
+    "lifesnaps": {
+      "rows_final": 7410,
+      "participants": 71,
+      "date_min": "2021-04-08",
+      "date_max": "2022-01-22"
+    },
+    "pmdata": {
+      "rows_final": 2398,
+      "participants": 16,
+      "date_min": "2019-11-01",
+      "date_max": "2020-04-01"
+    }
+  },
+  "excludedIncompatibleFeatures": [
+    {
+      "source_dataset": "lifesnaps",
+      "source_field": "bpm / mean_hr",
+      "reason": "Daily/window average heart rate is NOT interchangeable with FitWeb rhr_bpm (resting HR)."
+    },
+    {
+      "source_dataset": "lifesnaps",
+      "source_field": "calories",
+      "reason": "Fitbit daily `calories` represents BMR + active (TDEE). Mapped strictly to total_energy_kcal, never active_energy_kcal."
+    },
+    {
+      "source_dataset": "lifesnaps",
+      "source_field": "lightly_active_minutes",
+      "reason": "Stored separately as light_active_minutes; not merged into moderate+vigorous active_minutes."
+    },
+    {
+      "source_dataset": "lifesnaps",
+      "source_field": "sleep_deep_ratio / sleep_rem_ratio / sleep_light_ratio / sleep_wake_ratio",
+      "reason": "Verified empirically in daily_fitbit_sema_df_unprocessed.csv as relative ratios vs 30-day average (median ~0.99, max 3.03-6.64), NOT minute durations or 0-1 proportions. Excluded from stage-minute columns."
+    },
+    {
+      "source_dataset": "lifesnaps",
+      "source_field": "sdrr / entropy / non_rmssd_hrv",
+      "reason": "Non-RMSSD HRV metrics are mathematically incompatible with RMSSD (ms)."
+    },
+    {
+      "source_dataset": "pmdata",
+      "source_field": "heart_rate.json",
+      "reason": "Continuous BPM stream average is NOT resting heart rate; excluded from rhr_bpm mapping."
+    },
+    {
+      "source_dataset": "pmdata",
+      "source_field": "hrv (absent)",
+      "reason": "PMData Fitbit Versa 2 export omits overnight RMSSD HRV. Left strictly null/excluded."
+    },
+    {
+      "source_dataset": "pmdata",
+      "source_field": "calories.json",
+      "reason": "Minute-level Fitbit calories include BMR + active expenditure. Aggregated strictly to total_energy_kcal, never active_energy_kcal."
+    },
+    {
+      "source_dataset": "pmdata",
+      "source_field": "exercise.json calories",
+      "reason": "Workout session calories are stored in workout_calories_kcal and never substituted for daily active_energy_kcal."
+    },
+    {
+      "source_dataset": "both",
+      "source_field": "EMA / PMSys wellness / injury questionnaires",
+      "reason": "Subjective self-report fields are retained strictly as evaluation-only sidecar labels, never as unsupervised sensor inputs."
+    }
+  ],
+  "variants": {
+    "core_activity_sleep": {
+      "exported": true,
+      "file": "variants/core_activity_sleep.json",
+      "sizeMb": 1.136,
+      "features": [
+        "steps",
+        "active_minutes",
+        "sleep_actual_min",
+        "sleep_efficiency_pct"
+      ],
+      "kmeansClusters": 2,
+      "hasWithinPersonForest": true,
+      "parityVerified": true
+    },
+    "activity_sleep_stages": {
+      "exported": true,
+      "file": "variants/activity_sleep_stages.json",
+      "sizeMb": 1.141,
+      "features": [
+        "steps",
+        "active_minutes",
+        "sleep_actual_min",
+        "sleep_efficiency_pct",
+        "sleep_deep_min",
+        "sleep_rem_min",
+        "sleep_light_min",
+        "sleep_awake_min"
+      ],
+      "kmeansClusters": 2,
+      "hasWithinPersonForest": true,
+      "parityVerified": true
+    },
+    "cardio_activity_sleep": {
+      "exported": true,
+      "file": "variants/cardio_activity_sleep.json",
+      "sizeMb": 1.152,
+      "features": [
+        "rhr_bpm",
+        "steps",
+        "active_minutes",
+        "sleep_actual_min",
+        "sleep_efficiency_pct"
+      ],
+      "kmeansClusters": 2,
+      "hasWithinPersonForest": true,
+      "parityVerified": true
+    },
+    "energy_activity_sleep": {
+      "exported": true,
+      "file": "variants/energy_activity_sleep.json",
+      "sizeMb": 1.111,
+      "features": [
+        "steps",
+        "active_minutes",
+        "total_energy_kcal",
+        "sleep_actual_min",
+        "sleep_efficiency_pct"
+      ],
+      "kmeansClusters": 2,
+      "hasWithinPersonForest": true,
+      "parityVerified": true
+    },
+    "full_biometric_hrv": {
+      "exported": true,
+      "file": "variants/full_biometric_hrv.json",
+      "sizeMb": 1.181,
+      "features": [
+        "hrv_rmssd_ms",
+        "rhr_bpm",
+        "steps",
+        "active_minutes",
+        "sleep_actual_min",
+        "sleep_efficiency_pct",
+        "sleep_awake_min"
+      ],
+      "kmeansClusters": 2,
+      "hasWithinPersonForest": true,
+      "parityVerified": true
+    }
+  },
+  "disclaimer": "Exported models characterize general behavioural patterns and multivariate deviations for wellness analytics only. They are NOT medical diagnostic models."
+}

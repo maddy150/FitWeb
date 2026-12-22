@@ -1,0 +1,14 @@
+# Raw and intermediate downloaded research datasets (never commit raw participant data)
+data/raw/
+data/processed/
+
+# Generated model binaries and runtime exports
+artifacts/
+exports/
+
+# Python cache / virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/

@@ -1,0 +1,676 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user profile, biometric baselines, and display preferences.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "baselineHrvMs": {
+          "type": "number"
+        },
+        "baselineRhrBpm": {
+          "type": "number"
+        },
+        "sleepTargetMinutes": {
+          "type": "number"
+        },
+        "dailyCalorieTarget": {
+          "type": "number"
+        },
+        "preferredUnitSystem": {
+          "type": "string",
+          "enum": ["metric", "imperial"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "email",
+        "baselineHrvMs",
+        "baselineRhrBpm",
+        "sleepTargetMinutes",
+        "dailyCalorieTarget",
+        "preferredUnitSystem",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "HealthMetric": {
+      "title": "HealthMetric",
+      "description": "Daily autonomic health telemetry (HRV, RHR, computed recovery score).",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "date": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "source": {
+          "type": "string",
+          "enum": ["manual", "google_health"]
+        },
+        "hrvMs": {
+          "type": ["number", "null"]
+        },
+        "rhrBpm": {
+          "type": ["number", "null"]
+        },
+        "recoveryScore": {
+          "type": ["number", "null"]
+        },
+        "readinessState": {
+          "type": "string",
+          "enum": ["Optimal", "Moderate", "Low", "Incomplete"]
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "sourceDetail": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "provenanceOrigin": {
+          "type": "string",
+          "enum": ["fitweb_manual", "google_health_manual", "google_health_wearable", "google_health_phone", "google_health_other"]
+        },
+        "verificationStatus": {
+          "type": "string",
+          "enum": ["verified_wearable", "user_logged", "imported_non_wearable", "unverified_prefill", "flagged_questionable"]
+        },
+        "excludeFromAnalytics": {
+          "type": "boolean"
+        },
+        "flagReason": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "date",
+        "source",
+        "hrvMs",
+        "rhrBpm",
+        "recoveryScore",
+        "readinessState",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SleepRecord": {
+      "title": "SleepRecord",
+      "description": "Daily sleep stages, total sleep duration, efficiency, and sleep performance.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "date": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "source": {
+          "type": "string",
+          "enum": ["manual", "google_health"]
+        },
+        "deepMinutes": {
+          "type": "number"
+        },
+        "remMinutes": {
+          "type": "number"
+        },
+        "lightMinutes": {
+          "type": "number"
+        },
+        "awakeMinutes": {
+          "type": "number"
+        },
+        "efficiencyPct": {
+          "type": "number"
+        },
+        "sleepActualMinutes": {
+          "type": "number"
+        },
+        "sleepPerformancePct": {
+          "type": "number"
+        },
+        "sourceDetail": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "provenanceOrigin": {
+          "type": "string",
+          "enum": ["fitweb_manual", "google_health_manual", "google_health_wearable", "google_health_phone", "google_health_other"]
+        },
+        "verificationStatus": {
+          "type": "string",
+          "enum": ["verified_wearable", "user_logged", "imported_non_wearable", "unverified_prefill", "flagged_questionable"]
+        },
+        "excludeFromAnalytics": {
+          "type": "boolean"
+        },
+        "flagReason": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "date",
+        "source",
+        "deepMinutes",
+        "remMinutes",
+        "lightMinutes",
+        "awakeMinutes",
+        "efficiencyPct",
+        "sleepActualMinutes",
+        "sleepPerformancePct",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ActivityLog": {
+      "title": "ActivityLog",
+      "description": "Daily steps, active calories burned (when available), total daily energy expenditure, active minutes, and cumulative strain score.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "date": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "source": {
+          "type": "string",
+          "enum": ["manual", "google_health"]
+        },
+        "steps": {
+          "type": "number"
+        },
+        "activeCalories": {
+          "type": ["number", "null"]
+        },
+        "totalEnergyKcal": {
+          "type": ["number", "null"]
+        },
+        "strainScore": {
+          "type": "number"
+        },
+        "activeMinutes": {
+          "type": ["number", "null"]
+        },
+        "sourceDetail": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "provenanceOrigin": {
+          "type": "string",
+          "enum": ["fitweb_manual", "google_health_manual", "google_health_wearable", "google_health_phone", "google_health_other"]
+        },
+        "verificationStatus": {
+          "type": "string",
+          "enum": ["verified_wearable", "user_logged", "imported_non_wearable", "unverified_prefill", "flagged_questionable"]
+        },
+        "excludeFromAnalytics": {
+          "type": "boolean"
+        },
+        "flagReason": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "date",
+        "source",
+        "steps",
+        "activeCalories",
+        "strainScore",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "WorkoutRecord": {
+      "title": "WorkoutRecord",
+      "description": "Individual workout session with duration, heart-rate zone minutes, and strain.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "date": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "source": {
+          "type": "string",
+          "enum": ["manual", "google_health"]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Running", "Cycling", "Strength", "HIIT", "Mobility", "Rowing", "Other"]
+        },
+        "durationMin": {
+          "type": "number"
+        },
+        "zone1Min": {
+          "type": "number"
+        },
+        "zone2Min": {
+          "type": "number"
+        },
+        "zone3Min": {
+          "type": "number"
+        },
+        "zone4Min": {
+          "type": "number"
+        },
+        "zone5Min": {
+          "type": "number"
+        },
+        "strainScore": {
+          "type": "number"
+        },
+        "caloriesBurned": {
+          "type": "number"
+        },
+        "sourceDetail": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "provenanceOrigin": {
+          "type": "string",
+          "enum": ["fitweb_manual", "google_health_manual", "google_health_wearable", "google_health_phone", "google_health_other"]
+        },
+        "verificationStatus": {
+          "type": "string",
+          "enum": ["verified_wearable", "user_logged", "imported_non_wearable", "unverified_prefill", "flagged_questionable"]
+        },
+        "excludeFromAnalytics": {
+          "type": "boolean"
+        },
+        "flagReason": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "date",
+        "source",
+        "title",
+        "category",
+        "durationMin",
+        "zone1Min",
+        "zone2Min",
+        "zone3Min",
+        "zone4Min",
+        "zone5Min",
+        "strainScore",
+        "caloriesBurned",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "NutritionLog": {
+      "title": "NutritionLog",
+      "description": "Daily nutrition calories, macronutrients, and hydration intake.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "date": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "source": {
+          "type": "string",
+          "enum": ["manual", "google_health"]
+        },
+        "calories": {
+          "type": "number"
+        },
+        "proteinGrams": {
+          "type": "number"
+        },
+        "carbsGrams": {
+          "type": "number"
+        },
+        "fatGrams": {
+          "type": "number"
+        },
+        "hydrationMl": {
+          "type": "number"
+        },
+        "sourceDetail": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "provenanceOrigin": {
+          "type": "string",
+          "enum": ["fitweb_manual", "google_health_manual", "google_health_wearable", "google_health_phone", "google_health_other"]
+        },
+        "verificationStatus": {
+          "type": "string",
+          "enum": ["verified_wearable", "user_logged", "imported_non_wearable", "unverified_prefill", "flagged_questionable"]
+        },
+        "excludeFromAnalytics": {
+          "type": "boolean"
+        },
+        "flagReason": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "date",
+        "source",
+        "calories",
+        "proteinGrams",
+        "carbsGrams",
+        "fatGrams",
+        "hydrationMl",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DeviceConnection": {
+      "title": "DeviceConnection",
+      "description": "Non-secret wearable provider connection metadata and sync state.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "provider": {
+          "type": "string",
+          "enum": ["google_health"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["not_configured", "disconnected", "connected"]
+        },
+        "lastSyncedAt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "grantedScopesCount": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "provider",
+        "status",
+        "lastSyncedAt",
+        "grantedScopesCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CoachMessage": {
+      "title": "CoachMessage",
+      "description": "Persisted AI Coach conversation entry grounded in user health metrics.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["user", "assistant"]
+        },
+        "content": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "contextDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "role",
+        "content",
+        "contextDate",
+        "createdAt"
+      ]
+    },
+    "BodyMeasurement": {
+      "title": "BodyMeasurement",
+      "description": "Daily body weight and optional body composition measurements.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "date": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "source": {
+          "type": "string",
+          "enum": ["manual", "google_health"]
+        },
+        "weightKg": {
+          "type": ["number", "null"]
+        },
+        "bodyFatPct": {
+          "type": ["number", "null"]
+        },
+        "waistCm": {
+          "type": ["number", "null"]
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "sourceDetail": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "provenanceOrigin": {
+          "type": "string",
+          "enum": ["fitweb_manual", "google_health_manual", "google_health_wearable", "google_health_phone", "google_health_other"]
+        },
+        "verificationStatus": {
+          "type": "string",
+          "enum": ["verified_wearable", "user_logged", "imported_non_wearable", "unverified_prefill", "flagged_questionable"]
+        },
+        "excludeFromAnalytics": {
+          "type": "boolean"
+        },
+        "flagReason": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "date",
+        "source",
+        "weightKg",
+        "bodyFatPct",
+        "waistCm",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profiles and biometric baseline preferences."
+    },
+    "/users/{uid}/healthMetrics/{dateId}": {
+      "schema": { "$ref": "#/entities/HealthMetric" },
+      "description": "Daily HRV, RHR, and calculated recovery readiness records."
+    },
+    "/users/{uid}/sleepRecords/{dateId}": {
+      "schema": { "$ref": "#/entities/SleepRecord" },
+      "description": "Daily sleep architecture stages and efficiency records."
+    },
+    "/users/{uid}/activityLogs/{dateId}": {
+      "schema": { "$ref": "#/entities/ActivityLog" },
+      "description": "Daily step count, active calories (when available), total energy expenditure, active minutes, and strain totals."
+    },
+    "/users/{uid}/workouts/{workoutId}": {
+      "schema": { "$ref": "#/entities/WorkoutRecord" },
+      "description": "Logged workout sessions and heart-rate zone minutes."
+    },
+    "/users/{uid}/nutritionLogs/{dateId}": {
+      "schema": { "$ref": "#/entities/NutritionLog" },
+      "description": "Daily calorie and macronutrient nutrition logs."
+    },
+    "/users/{uid}/bodyMeasurements/{dateId}": {
+      "schema": { "$ref": "#/entities/BodyMeasurement" },
+      "description": "Daily body weight and optional composition measurements."
+    },
+    "/users/{uid}/connections/{providerId}": {
+      "schema": { "$ref": "#/entities/DeviceConnection" },
+      "description": "Non-secret wearable provider connection metadata."
+    },
+    "/users/{uid}/coachMessages/{messageId}": {
+      "schema": { "$ref": "#/entities/CoachMessage" },
+      "description": "User-isolated AI Coach conversation history."
+    }
+  }
+}

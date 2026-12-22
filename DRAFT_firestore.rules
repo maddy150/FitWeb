@@ -1,0 +1,510 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Hardened Global Helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidDateStr(d) {
+      return d is string && d.size() == 10 && d.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    function isValidSource(src) {
+      return src is string && (src == 'manual' || src == 'google_health');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function hasParentProfile(uid) {
+      return exists(/databases/$(database)/documents/users/$(uid));
+    }
+
+    // 3. Entity Validation Blueprints
+    function isValidUserProfile(data) {
+      return data.keys().hasAll([
+          'uid', 'displayName', 'email', 'baselineHrvMs', 'baselineRhrBpm',
+          'sleepTargetMinutes', 'dailyCalorieTarget', 'preferredUnitSystem',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'displayName', 'email', 'baselineHrvMs', 'baselineRhrBpm',
+          'sleepTargetMinutes', 'dailyCalorieTarget', 'preferredUnitSystem',
+          'createdAt', 'updatedAt'
+        ])
+        && data.uid is string && data.uid == request.auth.uid
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && data.baselineHrvMs is number && data.baselineHrvMs >= 10 && data.baselineHrvMs <= 250
+        && data.baselineRhrBpm is number && data.baselineRhrBpm >= 30 && data.baselineRhrBpm <= 120
+        && data.sleepTargetMinutes is number && data.sleepTargetMinutes >= 240 && data.sleepTargetMinutes <= 720
+        && data.dailyCalorieTarget is number && data.dailyCalorieTarget >= 800 && data.dailyCalorieTarget <= 8000
+        && data.preferredUnitSystem is string && (data.preferredUnitSystem == 'metric' || data.preferredUnitSystem == 'imperial')
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSourceDetail(data) {
+      return !('sourceDetail' in data) || (data.sourceDetail is string && data.sourceDetail.size() <= 120);
+    }
+
+    function isValidProvenanceFields(data) {
+      return (!('provenanceOrigin' in data) || (
+          data.provenanceOrigin is string && (
+            data.provenanceOrigin == 'fitweb_manual' ||
+            data.provenanceOrigin == 'google_health_manual' ||
+            data.provenanceOrigin == 'google_health_wearable' ||
+            data.provenanceOrigin == 'google_health_phone' ||
+            data.provenanceOrigin == 'google_health_other'
+          )
+        ))
+        && (!('verificationStatus' in data) || (
+          data.verificationStatus is string && (
+            data.verificationStatus == 'verified_wearable' ||
+            data.verificationStatus == 'user_logged' ||
+            data.verificationStatus == 'imported_non_wearable' ||
+            data.verificationStatus == 'unverified_prefill' ||
+            data.verificationStatus == 'flagged_questionable'
+          )
+        ))
+        && (!('excludeFromAnalytics' in data) || data.excludeFromAnalytics is bool)
+        && (!('flagReason' in data) || (data.flagReason is string && data.flagReason.size() <= 200));
+    }
+
+    function isValidHealthMetric(data) {
+      return data.keys().hasAll([
+          'uid', 'date', 'source', 'hrvMs', 'rhrBpm',
+          'recoveryScore', 'readinessState', 'notes', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'date', 'source', 'hrvMs', 'rhrBpm',
+          'recoveryScore', 'readinessState', 'notes', 'sourceDetail',
+          'provenanceOrigin', 'verificationStatus', 'excludeFromAnalytics', 'flagReason',
+          'createdAt', 'updatedAt'
+        ])
+        && data.uid is string && data.uid == request.auth.uid
+        && isValidDateStr(data.date)
+        && isValidSource(data.source)
+        && (data.hrvMs == null || (data.hrvMs is number && data.hrvMs >= 5 && data.hrvMs <= 300))
+        && (data.rhrBpm == null || (data.rhrBpm is number && data.rhrBpm >= 25 && data.rhrBpm <= 160))
+        && (data.hrvMs != null || data.rhrBpm != null)
+        && (data.recoveryScore == null || (data.recoveryScore is number && data.recoveryScore >= 1 && data.recoveryScore <= 100))
+        && data.readinessState is string && (
+          data.readinessState == 'Optimal' || data.readinessState == 'Moderate' ||
+          data.readinessState == 'Low' || data.readinessState == 'Incomplete'
+        )
+        && data.notes is string && data.notes.size() <= 500
+        && isValidSourceDetail(data)
+        && isValidProvenanceFields(data)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSleepRecord(data) {
+      return data.keys().hasAll([
+          'uid', 'date', 'source', 'deepMinutes', 'remMinutes', 'lightMinutes',
+          'awakeMinutes', 'efficiencyPct', 'sleepActualMinutes', 'sleepPerformancePct',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'date', 'source', 'deepMinutes', 'remMinutes', 'lightMinutes',
+          'awakeMinutes', 'efficiencyPct', 'sleepActualMinutes', 'sleepPerformancePct',
+          'sourceDetail', 'provenanceOrigin', 'verificationStatus', 'excludeFromAnalytics', 'flagReason',
+          'createdAt', 'updatedAt'
+        ])
+        && data.uid is string && data.uid == request.auth.uid
+        && isValidDateStr(data.date)
+        && isValidSource(data.source)
+        && data.deepMinutes is number && data.deepMinutes >= 0 && data.deepMinutes <= 600
+        && data.remMinutes is number && data.remMinutes >= 0 && data.remMinutes <= 600
+        && data.lightMinutes is number && data.lightMinutes >= 0 && data.lightMinutes <= 900
+        && data.awakeMinutes is number && data.awakeMinutes >= 0 && data.awakeMinutes <= 480
+        && data.efficiencyPct is number && data.efficiencyPct >= 0 && data.efficiencyPct <= 100
+        && data.sleepActualMinutes is number && data.sleepActualMinutes >= 0 && data.sleepActualMinutes <= 1440
+        && data.sleepPerformancePct is number && data.sleepPerformancePct >= 0 && data.sleepPerformancePct <= 100
+        && isValidSourceDetail(data)
+        && isValidProvenanceFields(data)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidActivityLog(data) {
+      return data.keys().hasAll([
+          'uid', 'date', 'source', 'steps', 'activeCalories', 'strainScore',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'date', 'source', 'steps', 'activeCalories', 'totalEnergyKcal', 'strainScore',
+          'activeMinutes', 'sourceDetail',
+          'provenanceOrigin', 'verificationStatus', 'excludeFromAnalytics', 'flagReason',
+          'createdAt', 'updatedAt'
+        ])
+        && data.uid is string && data.uid == request.auth.uid
+        && isValidDateStr(data.date)
+        && isValidSource(data.source)
+        && data.steps is number && data.steps >= 0 && data.steps <= 150000
+        && (data.activeCalories == null || (data.activeCalories is number && data.activeCalories >= 0 && data.activeCalories <= 12000))
+        && (!('totalEnergyKcal' in data) || data.totalEnergyKcal == null || (data.totalEnergyKcal is number && data.totalEnergyKcal >= 0 && data.totalEnergyKcal <= 15000))
+        && data.strainScore is number && data.strainScore >= 0 && data.strainScore <= 21
+        && (!('activeMinutes' in data) || data.activeMinutes == null || (data.activeMinutes is number && data.activeMinutes >= 0 && data.activeMinutes <= 1440))
+        && isValidSourceDetail(data)
+        && isValidProvenanceFields(data)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidWorkoutRecord(data) {
+      return data.keys().hasAll([
+          'uid', 'date', 'source', 'title', 'category', 'durationMin',
+          'zone1Min', 'zone2Min', 'zone3Min', 'zone4Min', 'zone5Min',
+          'strainScore', 'caloriesBurned', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'date', 'source', 'title', 'category', 'durationMin',
+          'zone1Min', 'zone2Min', 'zone3Min', 'zone4Min', 'zone5Min',
+          'strainScore', 'caloriesBurned', 'sourceDetail',
+          'provenanceOrigin', 'verificationStatus', 'excludeFromAnalytics', 'flagReason',
+          'createdAt', 'updatedAt'
+        ])
+        && data.uid is string && data.uid == request.auth.uid
+        && isValidDateStr(data.date)
+        && isValidSource(data.source)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 100
+        && data.category is string && (
+          data.category == 'Running' || data.category == 'Cycling' ||
+          data.category == 'Strength' || data.category == 'HIIT' ||
+          data.category == 'Mobility' || data.category == 'Rowing' ||
+          data.category == 'Other'
+        )
+        && data.durationMin is number && data.durationMin >= 1 && data.durationMin <= 1440
+        && data.zone1Min is number && data.zone1Min >= 0 && data.zone1Min <= 1440
+        && data.zone2Min is number && data.zone2Min >= 0 && data.zone2Min <= 1440
+        && data.zone3Min is number && data.zone3Min >= 0 && data.zone3Min <= 1440
+        && data.zone4Min is number && data.zone4Min >= 0 && data.zone4Min <= 1440
+        && data.zone5Min is number && data.zone5Min >= 0 && data.zone5Min <= 1440
+        && data.strainScore is number && data.strainScore >= 0 && data.strainScore <= 21
+        && data.caloriesBurned is number && data.caloriesBurned >= 0 && data.caloriesBurned <= 10000
+        && isValidSourceDetail(data)
+        && isValidProvenanceFields(data)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidNutritionLog(data) {
+      return data.keys().hasAll([
+          'uid', 'date', 'source', 'calories', 'proteinGrams', 'carbsGrams',
+          'fatGrams', 'hydrationMl', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'date', 'source', 'calories', 'proteinGrams', 'carbsGrams',
+          'fatGrams', 'hydrationMl', 'sourceDetail',
+          'provenanceOrigin', 'verificationStatus', 'excludeFromAnalytics', 'flagReason',
+          'createdAt', 'updatedAt'
+        ])
+        && data.uid is string && data.uid == request.auth.uid
+        && isValidDateStr(data.date)
+        && isValidSource(data.source)
+        && data.calories is number && data.calories >= 0 && data.calories <= 15000
+        && data.proteinGrams is number && data.proteinGrams >= 0 && data.proteinGrams <= 1000
+        && data.carbsGrams is number && data.carbsGrams >= 0 && data.carbsGrams <= 2000
+        && data.fatGrams is number && data.fatGrams >= 0 && data.fatGrams <= 1000
+        && data.hydrationMl is number && data.hydrationMl >= 0 && data.hydrationMl <= 20000
+        && isValidSourceDetail(data)
+        && isValidProvenanceFields(data)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidDeviceConnection(data) {
+      return data.keys().hasAll([
+          'uid', 'provider', 'status', 'lastSyncedAt', 'grantedScopesCount',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'provider', 'status', 'lastSyncedAt', 'grantedScopesCount',
+          'createdAt', 'updatedAt'
+        ])
+        && data.uid is string && data.uid == request.auth.uid
+        && data.provider is string && data.provider == 'google_health'
+        && data.status is string && (data.status == 'not_configured' || data.status == 'disconnected' || data.status == 'connected')
+        && data.lastSyncedAt is string && data.lastSyncedAt.size() <= 64
+        && data.grantedScopesCount is number && data.grantedScopesCount >= 0 && data.grantedScopesCount <= 50
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCoachMessage(data) {
+      return data.keys().hasAll([
+          'uid', 'role', 'content', 'contextDate', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'role', 'content', 'contextDate', 'createdAt'
+        ])
+        && data.uid is string && data.uid == request.auth.uid
+        && data.role is string && (data.role == 'user' || data.role == 'assistant')
+        && data.content is string && data.content.size() >= 1 && data.content.size() <= 4000
+        && isValidDateStr(data.contextDate)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidBodyMeasurement(data) {
+      return data.keys().hasAll([
+          'uid', 'date', 'source', 'weightKg', 'bodyFatPct', 'waistCm',
+          'notes', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'date', 'source', 'weightKg', 'bodyFatPct', 'waistCm',
+          'notes', 'sourceDetail',
+          'provenanceOrigin', 'verificationStatus', 'excludeFromAnalytics', 'flagReason',
+          'createdAt', 'updatedAt'
+        ])
+        && data.uid is string && data.uid == request.auth.uid
+        && isValidDateStr(data.date)
+        && isValidSource(data.source)
+        && (data.weightKg == null || (data.weightKg is number && data.weightKg >= 20 && data.weightKg <= 350))
+        && (data.bodyFatPct == null || (data.bodyFatPct is number && data.bodyFatPct >= 2 && data.bodyFatPct <= 70))
+        && (data.waistCm == null || (data.waistCm is number && data.waistCm >= 30 && data.waistCm <= 250))
+        && (data.weightKg != null || data.bodyFatPct != null || data.waistCm != null)
+        && data.notes is string && data.notes.size() <= 500
+        && isValidSourceDetail(data)
+        && isValidProvenanceFields(data)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // 4. Isolated User Document Tree
+    match /users/{uid} {
+      allow get: if isOwner(uid) && isValidId(uid);
+      allow list: if false;
+      allow create: if isOwner(uid)
+        && isValidId(uid)
+        && isValidUserProfile(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isOwner(uid)
+        && isValidId(uid)
+        && isValidUserProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'email', 'baselineHrvMs', 'baselineRhrBpm',
+          'sleepTargetMinutes', 'dailyCalorieTarget', 'preferredUnitSystem', 'updatedAt'
+        ]);
+      allow delete: if false;
+
+      match /healthMetrics/{dateId} {
+        allow get: if isOwner(uid) && isValidId(dateId) && (resource == null || existing().uid == request.auth.uid);
+        allow list: if isOwner(uid) && existing().uid == request.auth.uid;
+        allow create: if isOwner(uid)
+          && isValidId(dateId)
+          && isValidHealthMetric(incoming())
+          && incoming().date == dateId
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && hasParentProfile(uid);
+        allow update: if isOwner(uid)
+          && isValidId(dateId)
+          && isValidHealthMetric(incoming())
+          && incoming().uid == existing().uid
+          && incoming().date == existing().date
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'source', 'hrvMs', 'rhrBpm', 'recoveryScore', 'readinessState', 'notes', 'sourceDetail',
+            'provenanceOrigin', 'verificationStatus', 'excludeFromAnalytics', 'flagReason',
+            'updatedAt'
+          ])
+          && hasParentProfile(uid);
+        allow delete: if isOwner(uid) && isValidId(dateId) && existing().uid == request.auth.uid;
+      }
+
+      match /sleepRecords/{dateId} {
+        allow get: if isOwner(uid) && isValidId(dateId) && (resource == null || existing().uid == request.auth.uid);
+        allow list: if isOwner(uid) && existing().uid == request.auth.uid;
+        allow create: if isOwner(uid)
+          && isValidId(dateId)
+          && isValidSleepRecord(incoming())
+          && incoming().date == dateId
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && hasParentProfile(uid);
+        allow update: if isOwner(uid)
+          && isValidId(dateId)
+          && isValidSleepRecord(incoming())
+          && incoming().uid == existing().uid
+          && incoming().date == existing().date
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'source', 'deepMinutes', 'remMinutes', 'lightMinutes', 'awakeMinutes',
+            'efficiencyPct', 'sleepActualMinutes', 'sleepPerformancePct', 'sourceDetail',
+            'provenanceOrigin', 'verificationStatus', 'excludeFromAnalytics', 'flagReason',
+            'updatedAt'
+          ])
+          && hasParentProfile(uid);
+        allow delete: if isOwner(uid) && isValidId(dateId) && existing().uid == request.auth.uid;
+      }
+
+      match /activityLogs/{dateId} {
+        allow get: if isOwner(uid) && isValidId(dateId) && (resource == null || existing().uid == request.auth.uid);
+        allow list: if isOwner(uid) && existing().uid == request.auth.uid;
+        allow create: if isOwner(uid)
+          && isValidId(dateId)
+          && isValidActivityLog(incoming())
+          && incoming().date == dateId
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && hasParentProfile(uid);
+        allow update: if isOwner(uid)
+          && isValidId(dateId)
+          && isValidActivityLog(incoming())
+          && incoming().uid == existing().uid
+          && incoming().date == existing().date
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'source', 'steps', 'activeCalories', 'totalEnergyKcal', 'strainScore', 'activeMinutes', 'sourceDetail',
+            'provenanceOrigin', 'verificationStatus', 'excludeFromAnalytics', 'flagReason',
+            'updatedAt'
+          ])
+          && hasParentProfile(uid);
+        allow delete: if isOwner(uid) && isValidId(dateId) && existing().uid == request.auth.uid;
+      }
+
+      match /workouts/{workoutId} {
+        allow get: if isOwner(uid) && isValidId(workoutId) && (resource == null || existing().uid == request.auth.uid);
+        allow list: if isOwner(uid) && existing().uid == request.auth.uid;
+        allow create: if isOwner(uid)
+          && isValidId(workoutId)
+          && isValidWorkoutRecord(incoming())
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && hasParentProfile(uid);
+        allow update: if isOwner(uid)
+          && isValidId(workoutId)
+          && isValidWorkoutRecord(incoming())
+          && incoming().uid == existing().uid
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'date', 'source', 'title', 'category', 'durationMin',
+            'zone1Min', 'zone2Min', 'zone3Min', 'zone4Min', 'zone5Min',
+            'strainScore', 'caloriesBurned', 'sourceDetail',
+            'provenanceOrigin', 'verificationStatus', 'excludeFromAnalytics', 'flagReason',
+            'updatedAt'
+          ])
+          && hasParentProfile(uid);
+        allow delete: if isOwner(uid) && isValidId(workoutId) && existing().uid == request.auth.uid;
+      }
+
+      match /nutritionLogs/{dateId} {
+        allow get: if isOwner(uid) && isValidId(dateId) && (resource == null || existing().uid == request.auth.uid);
+        allow list: if isOwner(uid) && existing().uid == request.auth.uid;
+        allow create: if isOwner(uid)
+          && isValidId(dateId)
+          && isValidNutritionLog(incoming())
+          && incoming().date == dateId
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && hasParentProfile(uid);
+        allow update: if isOwner(uid)
+          && isValidId(dateId)
+          && isValidNutritionLog(incoming())
+          && incoming().uid == existing().uid
+          && incoming().date == existing().date
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'source', 'calories', 'proteinGrams', 'carbsGrams', 'fatGrams', 'hydrationMl', 'sourceDetail',
+            'provenanceOrigin', 'verificationStatus', 'excludeFromAnalytics', 'flagReason',
+            'updatedAt'
+          ])
+          && hasParentProfile(uid);
+        allow delete: if isOwner(uid) && isValidId(dateId) && existing().uid == request.auth.uid;
+      }
+
+      match /connections/{providerId} {
+        allow get: if isOwner(uid) && isValidId(providerId) && (resource == null || existing().uid == request.auth.uid);
+        allow list: if isOwner(uid) && existing().uid == request.auth.uid;
+        allow create: if isOwner(uid)
+          && isValidId(providerId)
+          && isValidDeviceConnection(incoming())
+          && incoming().provider == providerId
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && hasParentProfile(uid);
+        allow update: if isOwner(uid)
+          && isValidId(providerId)
+          && isValidDeviceConnection(incoming())
+          && incoming().uid == existing().uid
+          && incoming().provider == existing().provider
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'status', 'lastSyncedAt', 'grantedScopesCount', 'updatedAt'
+          ])
+          && hasParentProfile(uid);
+        allow delete: if isOwner(uid) && isValidId(providerId) && existing().uid == request.auth.uid;
+      }
+
+      match /coachMessages/{messageId} {
+        allow get: if isOwner(uid) && isValidId(messageId) && (resource == null || existing().uid == request.auth.uid);
+        allow list: if isOwner(uid) && existing().uid == request.auth.uid;
+        allow create: if isOwner(uid)
+          && isValidId(messageId)
+          && isValidCoachMessage(incoming())
+          && incoming().createdAt == request.time
+          && hasParentProfile(uid);
+        allow update: if false;
+        allow delete: if isOwner(uid) && isValidId(messageId) && existing().uid == request.auth.uid;
+      }
+
+      match /bodyMeasurements/{dateId} {
+        allow get: if isOwner(uid) && isValidId(dateId) && (resource == null || existing().uid == request.auth.uid);
+        allow list: if isOwner(uid) && existing().uid == request.auth.uid;
+        allow create: if isOwner(uid)
+          && isValidId(dateId)
+          && isValidBodyMeasurement(incoming())
+          && incoming().date == dateId
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && hasParentProfile(uid);
+        allow update: if isOwner(uid)
+          && isValidId(dateId)
+          && isValidBodyMeasurement(incoming())
+          && incoming().uid == existing().uid
+          && incoming().date == existing().date
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'source', 'weightKg', 'bodyFatPct', 'waistCm', 'notes', 'sourceDetail',
+            'provenanceOrigin', 'verificationStatus', 'excludeFromAnalytics', 'flagReason',
+            'updatedAt'
+          ])
+          && hasParentProfile(uid);
+        allow delete: if isOwner(uid) && isValidId(dateId) && existing().uid == request.auth.uid;
+      }
+    }
+  }
+}
